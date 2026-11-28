@@ -2,6 +2,7 @@ import { parseTypedWeight } from './lib/weight.js';
 import { orderTotals, formatColones, formatKg } from './lib/fee.js';
 import { load, update, onChange } from './lib/store.js';
 import { translator, translatePage } from './lib/i18n.js';
+import { createBackup, parseBackup, mergeBackup } from './lib/backup.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -160,6 +161,45 @@ $('settings').addEventListener('change', async () => {
   await update('settings', (old) => ({ ...old, ratePerKg, minimumKg }));
   $('settings-message').textContent = translator(settings.lang)('saved');
   render();
+});
+
+const loadAll = async () => ({
+  settings: await load('settings'),
+  items: await load('items'),
+  history: await load('history'),
+});
+
+$('export').addEventListener('click', async () => {
+  const url = URL.createObjectURL(new Blob([createBackup(await loadAll())], { type: 'application/json' }));
+  const date = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
+  el('a', { href: url, download: `weight-fee-backup-${date}.json` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $('backup-message').textContent = translator(settings.lang)('exported');
+});
+
+$('import').addEventListener('click', () => $('import-file').click());
+
+$('import-file').addEventListener('change', async (event) => {
+  const [file] = event.target.files;
+  event.target.value = ''; // so choosing the same file again still triggers a change
+  if (!file) return;
+
+  let backup;
+  try {
+    backup = parseBackup(await file.text());
+  } catch (error) {
+    console.warn(error);
+    $('backup-message').textContent = translator(settings.lang)('importError');
+    return;
+  }
+  if (!confirm(translator(settings.lang)('confirmImport'))) return;
+
+  const merged = mergeBackup(await loadAll(), backup);
+  for (const key of ['settings', 'items', 'history']) {
+    await update(key, () => merged[key]);
+  }
+  await render();
+  $('backup-message').textContent = translator(settings.lang)('imported');
 });
 
 onChange(render);

@@ -40,6 +40,14 @@ Open a product page and click the extension icon. Check the weight it found, set
 
 If no weight is found, select the weight text on the page and click the icon again, or type it.
 
+## Update without losing your history
+
+Keep the extension folder where it is, update its files (for example with `git pull`) and click the reload button on the extension's card. Don't remove the extension: that deletes your list, history and settings.
+
+## Backup
+
+On the list page, **Export backup** saves your list, history and settings to a file. **Import backup** restores them: it adds the orders you are missing, replaces the price, minimum and language, and restores the current list only if yours is empty. It also works for moving your data to another browser or computer. Not tested in Safari.
+
 ## How the fee is calculated
 
 - Total weight of the order in kg × ₡7,280.
@@ -87,6 +95,12 @@ Safari elimina las extensiones temporales después de un tiempo, así que habrá
 Abra un producto y haga clic en el ícono de la extensión. Revise el peso, ponga la cantidad y agréguelo a la lista. Si no encuentra el peso, seleccione el texto del peso en la página y haga clic de nuevo, o escríbalo.
 
 El mínimo de 0,095 kg se aplica una sola vez al pedido completo.
+
+### Actualizar y respaldar
+
+Para actualizar sin perder el historial, deje la carpeta en el mismo lugar, actualice los archivos y haga clic en el botón de recargar de la extensión. No la quite: eso borra su lista, historial y ajustes.
+
+En la página de la lista, **Exportar respaldo** guarda sus datos en un archivo e **Importar respaldo** los restaura. También sirve para pasarlos a otro navegador o computadora.
 
 ## Development
 

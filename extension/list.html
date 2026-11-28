@@ -70,6 +70,17 @@
     <p id="settings-message" class="note" role="status"></p>
   </section>
 
+  <section>
+    <h2 data-i18n="backup"></h2>
+    <p class="note" data-i18n="backupHelp"></p>
+    <div class="fields">
+      <button id="export" type="button" data-i18n="exportBackup"></button>
+      <button id="import" type="button" data-i18n="importBackup"></button>
+      <input id="import-file" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p id="backup-message" class="note" role="status"></p>
+  </section>
+
   <script type="module" src="list.js"></script>
 </body>
 </html>
