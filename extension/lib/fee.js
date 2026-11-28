@@ -15,6 +15,12 @@ export function orderTotals(items, { ratePerKg, minimumKg } = DEFAULT_SETTINGS) 
   };
 }
 
+/**
+ * One unit's part of an order's fee, in proportion to its weight.
+ * When the minimum applies, the products share it, so together they always add up to the order's fee.
+ */
+export const unitFee = (item, totals) => (totals.fee * item.grams) / totals.grams;
+
 const locale = (lang) => (lang === 'es' ? 'es-CR' : 'en-US');
 
 export const formatColones = (amount, lang) =>

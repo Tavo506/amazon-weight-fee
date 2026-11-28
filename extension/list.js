@@ -1,5 +1,5 @@
 import { parseTypedWeight } from './lib/weight.js';
-import { orderTotals, formatColones, formatKg } from './lib/fee.js';
+import { orderTotals, unitFee, formatColones, formatKg } from './lib/fee.js';
 import { load, update, onChange } from './lib/store.js';
 import { translator, translatePage } from './lib/i18n.js';
 import { createBackup, parseBackup, mergeBackup } from './lib/backup.js';
@@ -73,6 +73,21 @@ function itemRow(item, t, lang) {
   );
 }
 
+// Weight and price cover the whole quantity; the price of one unit is added when there are several.
+function historyItem(item, totals, t, lang) {
+  const each = unitFee(item, totals);
+  const unit = item.quantity > 1 ? ` (${formatColones(each, lang)} ${t('each')})` : '';
+  return el(
+    'li',
+    {},
+    `${item.quantity} × `,
+    productName(item),
+    ` · ${formatKg(item.grams * item.quantity, lang)} · `,
+    el('strong', { textContent: formatColones(each * item.quantity, lang) }),
+    unit,
+  );
+}
+
 function historyEntry(order, t, lang, isOpen) {
   // Saved orders keep the price they were calculated with.
   const totals = orderTotals(order.items, order);
@@ -91,13 +106,7 @@ function historyEntry(order, t, lang, isOpen) {
       textContent: `${order.name || date} · ${formatKg(totals.grams, lang)} · ${formatColones(totals.fee, lang)}`,
     }),
     el('small', { textContent: date }),
-    el(
-      'ul',
-      {},
-      ...order.items.map((item) =>
-        el('li', {}, `${item.quantity} × `, productName(item), ` · ${formatKg(item.grams, lang)}`),
-      ),
-    ),
+    el('ul', {}, ...order.items.map((item) => historyItem(item, totals, t, lang))),
     remove,
   );
   details.dataset.id = order.id;

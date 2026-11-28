@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findWeights, parseNumber, parseTypedWeight, pickCandidates } from '../extension/lib/weight.js';
-import { orderTotals, formatColones } from '../extension/lib/fee.js';
+import { orderTotals, unitFee, formatColones } from '../extension/lib/fee.js';
 import { MESSAGE_KEYS } from '../extension/lib/i18n.js';
 
 const grams = (text, options) => findWeights(text, options).map((w) => Number(w.grams.toFixed(2)));
@@ -86,6 +86,17 @@ test('applies the minimum once to the whole order', () => {
   assert.equal(several.minimumApplied, false);
 
   assert.equal(orderTotals([], settings).fee, 0);
+});
+
+test('splits the order fee between products by weight', () => {
+  const heavy = [{ grams: 200, quantity: 2 }, { grams: 100, quantity: 1 }];
+  assert.equal(unitFee(heavy[0], orderTotals(heavy, settings)).toFixed(2), '1456.00');
+
+  // Below the minimum, the products share it.
+  const light = [{ grams: 10, quantity: 3 }, { grams: 20, quantity: 1 }];
+  const totals = orderTotals(light, settings);
+  const sum = light.reduce((total, item) => total + unitFee(item, totals) * item.quantity, 0);
+  assert.equal(sum.toFixed(2), totals.fee.toFixed(2));
 });
 
 test('both languages have the same messages', () => {
