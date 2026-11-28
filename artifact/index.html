@@ -1,0 +1,167 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Calculadora de envío</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+  /* Layout: one column. A scale-like readout with the order total, the packages under it, install steps last. */
+  :root {
+    --bg: #f3f6f4; --surface: #ffffff; --text: #17211c; --muted: #53615a; --line: #cfd9d3; --accent: #0f6b4f;
+    --accent-text: #ffffff; --readout: #12241c; --readout-text: #8ff0c6; --readout-muted: #a9c4b8;
+    --display: "Space Grotesk", system-ui, sans-serif; --body: Inter, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111613; --surface: #1a211d; --text: #e8eee9; --muted: #9dada4; --line: #333f39; --accent: #5cc9a2;
+      --accent-text: #0c1a14; --readout: #07100c; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111613; --surface: #1a211d; --text: #e8eee9; --muted: #9dada4; --line: #333f39; --accent: #5cc9a2;
+    --accent-text: #0c1a14; --readout: #07100c; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.55 var(--body); }
+  main {
+    max-width: 640px; margin: 0 auto; display: grid; gap: 20px; padding-block: 24px 40px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  h1, h2 { font-family: var(--display); margin: 0; text-wrap: balance; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.1rem; margin-bottom: 8px; }
+  button, input, select {
+    font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line);
+    border-radius: 6px; padding: 8px 10px; min-width: 0; width: 100%;
+  }
+  button { cursor: pointer; width: auto; }
+  button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .readout {
+    background: var(--readout); color: var(--readout-text); border-radius: 12px; padding: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+  .readout output { display: block; font: 600 clamp(2.4rem, 12vw, 3.6rem)/1.1 var(--display); }
+  .readout p { margin: 4px 0 0; color: var(--readout-muted); }
+  .row { display: grid; grid-template-columns: 2fr 1.2fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+  .row label { display: grid; gap: 2px; font-size: .8rem; color: var(--muted); min-width: 0; }
+  .add { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  section.card ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+  .note { color: var(--muted); font-size: .9rem; margin: 8px 0 0; }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  @media (max-width: 420px) { .row { grid-template-columns: 1fr 1fr; } }
+</style>
+
+<main>
+  <header>
+    <h1 data-t="title"></h1>
+    <div role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="es">Español</button>
+      <button type="button" data-lang="en">English</button>
+    </div>
+  </header>
+
+  <div class="readout" aria-live="polite">
+    <p data-t="total"></p>
+    <output id="fee"></output>
+    <p id="weights"></p>
+    <p id="minimum" data-t="minimum" hidden></p>
+  </div>
+
+  <section>
+    <h2 data-t="packages"></h2>
+    <div id="rows"></div>
+    <button type="button" id="add" class="add" data-t="add"></button>
+    <p class="note" data-t="hint"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-t="install"></h2>
+    <ol id="steps"></ol>
+    <p class="note" data-t="installNote"></p>
+  </section>
+</main>
+
+<script type="module">
+  import { parseTypedWeight } from './weight.js';
+  import { orderTotals, formatColones, formatKg, DEFAULT_SETTINGS } from './fee.js';
+
+  const TEXT = {
+    es: {
+      title: 'Calculadora de envío', total: 'Costo total del pedido', packages: 'Paquetes',
+      weight: 'Peso por unidad', unit: 'Unidad', quantity: 'Cantidad', add: 'Agregar paquete', remove: 'Quitar',
+      minimum: 'Se aplicó el mínimo de 0,095 kg al pedido completo.', charged: 'cobrado',
+      hint: 'El primer peso es un ejemplo (11.52 oz); cámbielo por el suyo. Precio: ₡7 280 por kg, con mínimo de 0,095 kg por pedido.',
+      install: 'Instalar la extensión en Brave (Windows)',
+      installNote: 'La extensión lee el peso de la página de Amazon que tenga abierta. Pida la carpeta del proyecto a quien le compartió esta página.',
+      steps: [
+        'Guarde la carpeta del proyecto en un lugar fijo.',
+        'Abra <code>brave://extensions</code> y active <b>Developer mode</b>.',
+        'Haga clic en <b>Load unpacked</b> y elija la carpeta <code>extension</code>.',
+        'Para ventanas privadas, entre en <b>Details</b> y active <b>Allow in Private</b>.',
+        'Abra un producto y haga clic en el ícono de la extensión.',
+      ],
+    },
+    en: {
+      title: 'Shipping calculator', total: 'Total fee for the order', packages: 'Packages',
+      weight: 'Weight per unit', unit: 'Unit', quantity: 'Quantity', add: 'Add package', remove: 'Remove',
+      minimum: 'The 0.095 kg minimum was applied to the whole order.', charged: 'charged',
+      hint: 'The first weight is an example (11.52 oz); replace it with yours. Price: ₡7,280 per kg, with a 0.095 kg minimum per order.',
+      install: 'Install the extension in Brave (Windows)',
+      installNote: 'The extension reads the weight from the Amazon page you have open. Ask whoever shared this page for the project folder.',
+      steps: [
+        'Save the project folder somewhere permanent.',
+        'Open <code>brave://extensions</code> and turn on <b>Developer mode</b>.',
+        'Click <b>Load unpacked</b> and choose the <code>extension</code> folder.',
+        'For private windows, open <b>Details</b> and turn on <b>Allow in Private</b>.',
+        'Open a product and click the extension icon.',
+      ],
+    },
+  };
+
+  const $ = (id) => document.getElementById(id);
+  let lang = navigator.language.startsWith('en') ? 'en' : 'es';
+  let count = 0;
+
+  function addRow(weight = '') {
+    const id = ++count;
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `
+      <label><span data-t="weight"></span><input id="w${id}" class="weight" inputmode="decimal"></label>
+      <label><span data-t="unit"></span><select id="u${id}"><option>oz</option><option>lb</option><option>g</option><option>kg</option></select></label>
+      <label><span data-t="quantity"></span><input id="q${id}" class="quantity" type="number" min="1" step="1" value="1"></label>
+      <button type="button" data-t="remove"></button>`;
+    row.querySelector('.weight').value = weight;
+    row.querySelector('button').addEventListener('click', () => { row.remove(); render(); });
+    $('rows').append(row);
+    translate();
+  }
+
+  function translate() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach((node) => { node.textContent = TEXT[lang][node.dataset.t]; });
+    document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+    // The steps are fixed text from this file, so their markup is safe to insert.
+    $('steps').innerHTML = TEXT[lang].steps.map((step) => `<li>${step}</li>`).join('');
+  }
+
+  function render() {
+    const items = [...document.querySelectorAll('.row')].flatMap((row) => {
+      const grams = parseTypedWeight(row.querySelector('.weight').value, row.querySelector('select').value);
+      const quantity = Number(row.querySelector('.quantity').value);
+      return grams && Number.isInteger(quantity) && quantity >= 1 ? [{ grams, quantity }] : [];
+    });
+    const totals = orderTotals(items, DEFAULT_SETTINGS);
+    $('fee').textContent = formatColones(totals.fee, lang);
+    $('weights').textContent = `${formatKg(totals.grams, lang)} · ${TEXT[lang].charged} ${formatKg(totals.billableGrams, lang)}`;
+    $('minimum').hidden = !totals.minimumApplied;
+  }
+
+  $('rows').addEventListener('input', render);
+  $('add').addEventListener('click', () => { addRow(); render(); $(`w${count}`).focus(); });
+  document.querySelectorAll('[data-lang]').forEach((button) =>
+    button.addEventListener('click', () => { lang = button.dataset.lang; translate(); render(); }));
+
+  addRow('11.52');
+  render();
+</script>

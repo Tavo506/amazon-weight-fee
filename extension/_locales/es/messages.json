@@ -1,0 +1,4 @@
+{
+  "appName": { "message": "Peso y costo de envío" },
+  "appDescription": { "message": "Lee el peso de la página de producto que tiene abierta y calcula el costo de envío." }
+}

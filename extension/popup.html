@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weight &amp; shipping fee</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="popup">
+  <header>
+    <h1 data-i18n="appName"></h1>
+    <select id="lang" aria-label="Language / Idioma">
+      <option value="en">EN</option>
+      <option value="es">ES</option>
+    </select>
+  </header>
+
+  <p id="status" class="note" role="status"></p>
+
+  <fieldset id="candidates" hidden>
+    <legend data-i18n="found"></legend>
+  </fieldset>
+  <p id="warning" class="warning" data-i18n="itemOnly" hidden></p>
+
+  <form id="entry" novalidate>
+    <label><span data-i18n="name"></span><input id="title" type="text"></label>
+    <div class="fields">
+      <label><span data-i18n="weight"></span><input id="weight" type="text" inputmode="decimal"></label>
+      <label><span data-i18n="unit"></span>
+        <select id="unit">
+          <option value="oz">oz</option>
+          <option value="lb">lb</option>
+          <option value="g">g</option>
+          <option value="kg">kg</option>
+        </select>
+      </label>
+      <label><span data-i18n="quantity"></span><input id="quantity" type="number" min="1" step="1" value="1"></label>
+    </div>
+
+    <div class="result">
+      <span data-i18n="alone"></span>
+      <strong id="fee">—</strong>
+      <span id="kg"></span>
+      <small id="minimum" data-i18n="minimumApplied" hidden></small>
+    </div>
+
+    <button type="submit" class="primary" data-i18n="add"></button>
+  </form>
+
+  <p id="message" class="note" role="status"></p>
+
+  <footer>
+    <p><span data-i18n="listTotal"></span>: <strong id="list-total"></strong></p>
+    <a id="open-list" href="list.html" target="_blank" data-i18n="openList"></a>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

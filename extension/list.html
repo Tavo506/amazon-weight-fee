@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weight &amp; shipping fee</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page">
+  <header>
+    <h1 data-i18n="appName"></h1>
+    <label class="inline"><span data-i18n="language"></span>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="es">Español</option>
+      </select>
+    </label>
+  </header>
+
+  <section>
+    <h2 data-i18n="currentList"></h2>
+    <p id="empty" class="note" data-i18n="empty"></p>
+    <ul id="items" class="items"></ul>
+
+    <dl class="result totals">
+      <div><dt data-i18n="totalWeight"></dt><dd id="total-weight"></dd></div>
+      <div><dt data-i18n="billable"></dt><dd id="billable"></dd></div>
+      <div><dt data-i18n="total"></dt><dd><strong id="total"></strong></dd></div>
+    </dl>
+    <p id="minimum-note" class="note" data-i18n="minimumApplied" hidden></p>
+
+    <div id="order-actions" class="fields">
+      <label><span data-i18n="orderName"></span><input id="order-name" type="text"></label>
+      <button id="save-order" type="button" class="primary" data-i18n="saveOrder"></button>
+      <button id="clear" type="button" data-i18n="clear"></button>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="addByHand"></h2>
+    <form id="add" class="fields" novalidate>
+      <label><span data-i18n="name"></span><input id="title" type="text"></label>
+      <label><span data-i18n="weight"></span><input id="weight" type="text" inputmode="decimal"></label>
+      <label><span data-i18n="unit"></span>
+        <select id="unit">
+          <option value="oz">oz</option>
+          <option value="lb">lb</option>
+          <option value="g">g</option>
+          <option value="kg">kg</option>
+        </select>
+      </label>
+      <label><span data-i18n="quantity"></span><input id="quantity" type="number" min="1" step="1" value="1"></label>
+      <button type="submit" data-i18n="add"></button>
+    </form>
+    <p id="message" class="note" role="status"></p>
+  </section>
+
+  <section>
+    <h2 data-i18n="history"></h2>
+    <p id="no-history" class="note" data-i18n="noHistory"></p>
+    <div id="history"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="settings"></h2>
+    <form id="settings" class="fields">
+      <label><span data-i18n="rate"></span><input id="rate" type="number" min="1" step="any" required></label>
+      <label><span data-i18n="minimum"></span><input id="min-kg" type="number" min="0" step="any" required></label>
+    </form>
+    <p id="settings-message" class="note" role="status"></p>
+  </section>
+
+  <script type="module" src="list.js"></script>
+</body>
+</html>
