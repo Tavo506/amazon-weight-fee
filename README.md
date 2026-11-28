@@ -1,17 +1,38 @@
 # Amazon weight & shipping fee
 
-A Brave extension that reads the weight from the Amazon product page you have open and calculates the shipping fee in Costa Rican colones. English and Spanish.
+A browser extension that reads the weight from the Amazon product page you have open and calculates the shipping fee in Costa Rican colones. English and Spanish.
 
 [Español](#español)
 
-## Install
+## Supported browsers
+
+| Browser | Status |
+|---|---|
+| Brave, Chrome, Edge, Opera (Windows, macOS, Linux) | Uses standard Chromium extension features |
+| Safari (macOS) | Temporary install only, not tested |
+| Firefox | Not supported yet |
+| Phones | Not supported |
+
+## Install in Brave, Chrome, Edge or Opera
 
 1. Download or clone this project and keep the folder somewhere permanent.
-2. Open `brave://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the `extension` folder.
-4. For private windows, open the extension's **Details** and turn on **Allow in Private**.
+2. Open the extensions page: `brave://extensions`, `chrome://extensions`, `edge://extensions` or `opera://extensions`.
+3. Turn on **Developer mode**.
+4. Click **Load unpacked** and choose the `extension` folder.
+5. For private windows, open the extension's **Details** and turn on **Allow in Private** (Brave), **Allow in Incognito** (Chrome) or **Allow in InPrivate** (Edge).
 
 After updating the files, click the reload button on the extension's card.
+
+## Install in Safari (macOS)
+
+These steps have not been tested, and menu names can differ between Safari versions.
+
+1. Download or clone this project.
+2. In Safari, open **Settings > Advanced** and turn on **Show features for web developers**.
+3. Open the **Developer** tab, click **Add Temporary Extension…** and choose the `extension` folder. Allow unsigned extensions if Safari asks.
+4. Make sure the extension is enabled in the **Extensions** tab.
+
+Safari removes temporary extensions after a while, so you will have to add it again. A permanent install needs the extension packaged as a Safari app, which requires a paid Apple Developer membership to distribute.
 
 ## Use
 
@@ -28,20 +49,38 @@ If no weight is found, select the weight text on the page and click the icon aga
 
 ## Privacy and limits
 
-The extension reads a page only when you click its icon, and sends nothing anywhere. Your list stays in your browser, and private windows share it with normal ones.
+The extension reads a page only when you click its icon, and sends nothing anywhere. Your list stays in the browser you use and is not synced with other browsers or computers.
 
 Amazon's Conditions of Use restrict data extraction tools, so use it at your own discretion. Amazon can change its pages at any time, which may stop the reading from working. Always compare the weight shown with the page.
 
 ## Español
 
-Extensión para Brave que lee el peso de la página de producto de Amazon que tiene abierta y calcula el costo de envío en colones.
+Extensión de navegador que lee el peso de la página de producto de Amazon que tiene abierta y calcula el costo de envío en colones.
 
-### Instalación
+### Navegadores
+
+- **Brave, Chrome, Edge y Opera** (Windows, macOS, Linux): usa funciones estándar de extensiones de Chromium.
+- **Safari** (macOS): solo instalación temporal, sin probar.
+- **Firefox y teléfonos:** todavía no.
+
+### Instalación en Brave, Chrome, Edge u Opera
 
 1. Descargue o clone este proyecto y deje la carpeta en un lugar fijo.
-2. Abra `brave://extensions` y active el **Modo de desarrollador** (Developer mode).
-3. Haga clic en **Cargar descomprimida** (Load unpacked) y elija la carpeta `extension`.
-4. Para ventanas privadas, abra **Detalles** de la extensión y active **Permitir en privado** (Allow in Private).
+2. Abra la página de extensiones: `brave://extensions`, `chrome://extensions`, `edge://extensions` u `opera://extensions`.
+3. Active el **Modo de desarrollador** (Developer mode).
+4. Haga clic en **Cargar descomprimida** (Load unpacked) y elija la carpeta `extension`.
+5. Para ventanas privadas, abra **Detalles** de la extensión y active la opción para modo privado o incógnito (Allow in Private / Incognito / InPrivate).
+
+### Instalación en Safari (macOS)
+
+Estos pasos no se han probado y los nombres de los menús pueden variar según la versión.
+
+1. Descargue o clone este proyecto.
+2. En Safari, abra **Ajustes > Avanzado** y active las funciones para desarrolladores web.
+3. En la pestaña **Desarrollador**, elija **Agregar extensión temporal** (Add Temporary Extension…) y seleccione la carpeta `extension`. Permita extensiones sin firmar si Safari lo pide.
+4. Verifique que la extensión esté activada en la pestaña **Extensiones**.
+
+Safari elimina las extensiones temporales después de un tiempo, así que habrá que agregarla de nuevo.
 
 ### Uso
 

@@ -46,6 +46,7 @@
   .add { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
   section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
   section.card ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+  h2.sub { margin-top: 20px; }
   .note { color: var(--muted); font-size: .9rem; margin: 8px 0 0; }
   code { background: var(--bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
   @media (max-width: 420px) { .row { grid-template-columns: 1fr 1fr; } }
@@ -77,6 +78,9 @@
   <section class="card">
     <h2 data-t="install"></h2>
     <ol id="steps"></ol>
+    <h2 class="sub" data-t="safari"></h2>
+    <ol id="safari-steps"></ol>
+    <p class="note" data-t="safariNote"></p>
     <p class="note" data-t="installNote"></p>
   </section>
 </main>
@@ -91,13 +95,21 @@
       weight: 'Peso por unidad', unit: 'Unidad', quantity: 'Cantidad', add: 'Agregar paquete', remove: 'Quitar',
       minimum: 'Se aplicó el mínimo de 0,095 kg al pedido completo.', charged: 'cobrado',
       hint: 'El primer peso es un ejemplo (11.52 oz); cámbielo por el suyo. Precio: ₡7 280 por kg, con mínimo de 0,095 kg por pedido.',
-      install: 'Instalar la extensión en Brave (Windows)',
+      install: 'Instalar en Brave, Chrome, Edge u Opera',
+      safari: 'Instalar en Safari (macOS)',
+      safariNote: 'Los pasos de Safari no se han probado. Safari elimina las extensiones temporales después de un tiempo y habrá que agregarla de nuevo.',
+      safariSteps: [
+        'Guarde la carpeta del proyecto.',
+        'En <b>Settings &gt; Advanced</b>, active <b>Show features for web developers</b>.',
+        'En la pestaña <b>Developer</b>, elija <b>Add Temporary Extension…</b> y seleccione la carpeta <code>extension</code>.',
+        'Verifique que esté activada en la pestaña <b>Extensions</b>.',
+      ],
       installNote: 'La extensión lee el peso de la página de Amazon que tenga abierta. Pida la carpeta del proyecto a quien le compartió esta página.',
       steps: [
         'Guarde la carpeta del proyecto en un lugar fijo.',
-        'Abra <code>brave://extensions</code> y active <b>Developer mode</b>.',
+        'Abra <code>brave://extensions</code>, <code>chrome://extensions</code>, <code>edge://extensions</code> u <code>opera://extensions</code> y active <b>Developer mode</b>.',
         'Haga clic en <b>Load unpacked</b> y elija la carpeta <code>extension</code>.',
-        'Para ventanas privadas, entre en <b>Details</b> y active <b>Allow in Private</b>.',
+        'Para ventanas privadas, entre en <b>Details</b> y active <b>Allow in Private</b> (Incognito en Chrome, InPrivate en Edge).',
         'Abra un producto y haga clic en el ícono de la extensión.',
       ],
     },
@@ -106,13 +118,21 @@
       weight: 'Weight per unit', unit: 'Unit', quantity: 'Quantity', add: 'Add package', remove: 'Remove',
       minimum: 'The 0.095 kg minimum was applied to the whole order.', charged: 'charged',
       hint: 'The first weight is an example (11.52 oz); replace it with yours. Price: ₡7,280 per kg, with a 0.095 kg minimum per order.',
-      install: 'Install the extension in Brave (Windows)',
+      install: 'Install in Brave, Chrome, Edge or Opera',
+      safari: 'Install in Safari (macOS)',
+      safariNote: 'The Safari steps are untested. Safari removes temporary extensions after a while, so you will have to add it again.',
+      safariSteps: [
+        'Save the project folder.',
+        'In <b>Settings &gt; Advanced</b>, turn on <b>Show features for web developers</b>.',
+        'In the <b>Developer</b> tab, click <b>Add Temporary Extension…</b> and choose the <code>extension</code> folder.',
+        'Check that it is enabled in the <b>Extensions</b> tab.',
+      ],
       installNote: 'The extension reads the weight from the Amazon page you have open. Ask whoever shared this page for the project folder.',
       steps: [
         'Save the project folder somewhere permanent.',
-        'Open <code>brave://extensions</code> and turn on <b>Developer mode</b>.',
+        'Open <code>brave://extensions</code>, <code>chrome://extensions</code>, <code>edge://extensions</code> or <code>opera://extensions</code> and turn on <b>Developer mode</b>.',
         'Click <b>Load unpacked</b> and choose the <code>extension</code> folder.',
-        'For private windows, open <b>Details</b> and turn on <b>Allow in Private</b>.',
+        'For private windows, open <b>Details</b> and turn on <b>Allow in Private</b> (Incognito in Chrome, InPrivate in Edge).',
         'Open a product and click the extension icon.',
       ],
     },
@@ -142,7 +162,9 @@
     document.querySelectorAll('[data-t]').forEach((node) => { node.textContent = TEXT[lang][node.dataset.t]; });
     document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
     // The steps are fixed text from this file, so their markup is safe to insert.
-    $('steps').innerHTML = TEXT[lang].steps.map((step) => `<li>${step}</li>`).join('');
+    const list = (steps) => steps.map((step) => `<li>${step}</li>`).join('');
+    $('steps').innerHTML = list(TEXT[lang].steps);
+    $('safari-steps').innerHTML = list(TEXT[lang].safariSteps);
   }
 
   function render() {
